@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year Future Doctors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #020508;
+      overflow: hidden;
+      position: relative;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    canvas#festive-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glossy-floor {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24vh;
+      background: linear-gradient(
+        to bottom,
+        rgba(3, 10, 16, 0.25) 0%,
+        rgba(2, 6, 10, 0.88) 38%,
+        #010305 100%
+      );
+      border-top: 1px solid rgba(110, 231, 245, 0.14);
+      box-shadow: 0 -18px 45px rgba(0, 180, 216, 0.12);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Clean "Open Card" welcome overlay */
+    #cover-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(2, 8, 14, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      transition: opacity 0.5s ease;
+    }
+
+    #open-card-btn {
+      padding: 16px 42px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #041018;
+      background: linear-gradient(135deg, #ffe082 0%, #ffd166 50%, #ff9f1c 100%);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow:
+        0 10px 30px rgba(255, 190, 60, 0.4),
+        0 0 0 4px rgba(255, 209, 102, 0.2);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      animation: gentlePulse 2s infinite ease-in-out;
+    }
+
+    #open-card-btn:hover {
+      transform: scale(1.06);
+      box-shadow:
+        0 14px 36px rgba(255, 190, 60, 0.55),
+        0 0 0 6px rgba(255, 209, 102, 0.28);
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: min(96vw, 1180px);
+      height: min(90vh, 680px);
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding-right: 4vw;
+      z-index: 2;
+    }
+
+    svg#calligraphy-stage {
+      width: min(66vw, 720px);
+      height: 100%;
+      overflow: visible;
+    }
+
+    @media (max-width: 760px) {
+      .stage-wrap {
+        justify-content: center;
+        padding-right: 0;
+        align-items: flex-end;
+        padding-bottom: 10vh;
+      }
+      svg#calligraphy-stage {
+        width: 92vw;
+        height: 62vh;
+      }
+    }
+
+    .calligraphy-word {
+      font-family: 'Great Vibes', 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 122px;
+      font-weight: 400;
+      text-anchor: middle;
+      dominant-baseline: central;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      paint-order: stroke fill;
+    }
+
+    .calligraphy-sub {
+      font-family: 'Great Vibes', 'Brush Script MT', 'Segoe Script', cursive;
+      font-size: 98px;
+      font-weight: 400;
+      text-anchor: middle;
+      dominant-baseline: central;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      paint-order: stroke fill;
+    }
+
+    .swash-line {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #gel-pen {
+      transition: opacity 0.45s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="festive-bg"></canvas>
+  <div class="glossy-floor"></div>
+
+  <!-- Place your song file named "song.mp3" in the same folder -->
+  <audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
+
+  <div id="cover-overlay">
+    <button id="open-card-btn" onclick="openGreetingCard()">Open Card</button>
+  </div>
+
+  <div class="stage-wrap">
+    <svg id="calligraphy-stage" viewBox="0 0 800 660" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="grad-word-1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ff4d6d"/>
+          <stop offset="50%" stop-color="#ff9e00"/>
+          <stop offset="100%" stop-color="#ffd166"/>
+        </linearGradient>
+
+        <linearGradient id="grad-word-2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#06d6a0"/>
+          <stop offset="50%" stop-color="#00bbf9"/>
+          <stop offset="100%" stop-color="#4ea8de"/>
+        </linearGradient>
+
+        <linearGradient id="grad-word-3" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#c77dff"/>
+          <stop offset="50%" stop-color="#f72585"/>
+          <stop offset="100%" stop-color="#ff758f"/>
+        </linearGradient>
+
+        <linearGradient id="grad-word-4" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffd166"/>
+          <stop offset="50%" stop-color="#06d6a0"/>
+          <stop offset="100%" stop-color="#4cc9f0"/>
+        </linearGradient>
+
+        <linearGradient id="penBarrel" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="rgba(210, 225, 245, 0.65)"/>
+          <stop offset="35%" stop-color="rgba(255, 255, 255, 0.92)"/>
+          <stop offset="75%" stop-color="rgba(180, 200, 225, 0.65)"/>
+          <stop offset="100%" stop-color="rgba(140, 160, 190, 0.85)"/>
+        </linearGradient>
+
+        <linearGradient id="metalCone" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#6c757d"/>
+          <stop offset="35%" stop-color="#f8f9fa"/>
+          <stop offset="70%" stop-color="#adb5bd"/>
+          <stop offset="100%" stop-color="#343a40"/>
+        </linearGradient>
+
+        <filter id="inkGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="0" stdDeviation="7" flood-color="#fff3b0" flood-opacity="0.32"/>
+          <feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#000000" flood-opacity="0.85"/>
+        </filter>
+
+        <clipPath id="clip-word-1">
+          <rect id="rect-word-1" x="120" y="15" width="0" height="155"/>
+        </clipPath>
+        <clipPath id="clip-word-2">
+          <rect id="rect-word-2" x="160" y="155" width="0" height="155"/>
+        </clipPath>
+        <clipPath id="clip-word-3">
+          <rect id="rect-word-3" x="150" y="295" width="0" height="165"/>
+        </clipPath>
+        <clipPath id="clip-word-4">
+          <rect id="rect-word-4" x="80" y="445" width="0" height="190"/>
+        </clipPath>
+      </defs>
+
+      <g filter="url(#inkGlow)">
+        <g clip-path="url(#clip-word-1)">
+          <text x="400" y="92" class="calligraphy-word" fill="url(#grad-word-1)" stroke="url(#grad-word-1)" stroke-width="1.4">Happy</text>
+        </g>
+
+        <g clip-path="url(#clip-word-2)">
+          <text x="400" y="232" class="calligraphy-word" fill="url(#grad-word-2)" stroke="url(#grad-word-2)" stroke-width="1.4">New</text>
+        </g>
+
+        <g clip-path="url(#clip-word-3)">
+          <text x="400" y="372" class="calligraphy-word" fill="url(#grad-word-3)" stroke="url(#grad-word-3)" stroke-width="1.4">Year</text>
+        </g>
+
+        <g clip-path="url(#clip-word-4)">
+          <text x="400" y="518" class="calligraphy-sub" fill="url(#grad-word-4)" stroke="url(#grad-word-4)" stroke-width="1.3">Future Doctors</text>
+          <path class="swash-line" d="M 195,576 Q 400,556 605,570" stroke="url(#grad-word-4)" stroke-width="4"/>
+        </g>
+      </g>
+
+      <!-- Sleek Gel Pen (tip anchored at 0,0) -->
+      <g id="gel-pen" transform="translate(220, 98)" opacity="0">
+        <g transform="rotate(-34)">
+          <polygon points="0,0 -2,-11 2,-11" fill="#adb5bd"/>
+          <rect x="-1.3" y="-20" width="2.6" height="9" fill="url(#metalCone)"/>
+          <circle id="tip-ink-bead" cx="0" cy="-1" r="2.5" fill="#ff4d6d"/>
+
+          <polygon points="-2.4,-20 2.4,-20 7,-50 -7,-50" fill="url(#metalCone)"/>
+          <line x1="-1.4" y1="-22" x2="-3.6" y2="-48" stroke="#ffffff" stroke-width="1.2" opacity="0.85"/>
+
+          <rect id="pen-ink-tube" x="-3.2" y="-280" width="6.4" height="230" rx="2" fill="#ff4d6d"/>
+          <line x1="-1.2" y1="-275" x2="-1.2" y2="-52" stroke="rgba(255,255,255,0.6)" stroke-width="1.4"/>
+
+          <rect x="-7.5" y="-290" width="15" height="240" rx="3" fill="url(#penBarrel)" stroke="rgba(255,255,255,0.35)" stroke-width="0.9"/>
+
+          <rect x="-8" y="-115" width="16" height="64" rx="2.5" fill="rgba(255,255,255,0.22)" stroke="rgba(255,255,255,0.3)" stroke-width="0.8"/>
+          <line x1="-4.2" y1="-285" x2="-4.2" y2="-54" stroke="#ffffff" stroke-width="1.8" opacity="0.7"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    const bgMusic = document.getElementById("bg-music");
+    const coverOverlay = document.getElementById("cover-overlay");
+
+    function startSynthCelebrationMusic() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const actx = new AudioCtx();
+
+      const chords = [
+        [261.63, 329.63, 392.00, 523.25],
+        [196.00, 246.94, 293.66, 392.00],
+        [220.00, 261.63, 329.63, 440.00],
+        [174.61, 220.00, 261.63, 349.23]
+      ];
+
+      let step = 0;
+      function playNote() {
+        if (actx.state === "suspended") actx.resume();
+        const chord = chords[Math.floor(step / 4) % chords.length];
+        const freq = chord[step % 4];
+        const now = actx.currentTime;
+
+        const osc = actx.createOscillator();
+        const gain = actx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+
+        osc.connect(gain);
+        gain.connect(actx.destination);
+
+        osc.start(now);
+        osc.stop(now + 1.45);
+        step++;
+      }
+
+      playNote();
+      setInterval(playNote, 420);
+    }
+
+    function openGreetingCard() {
+      // 1. Start music immediately on user click
+      const playPromise = bgMusic.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          startSynthCelebrationMusic();
+        });
+      }
+
+      // 2. Fade out and remove the Open Card overlay
+      coverOverlay.style.opacity = "0";
+      setTimeout(() => {
+        coverOverlay.remove();
+      }, 500);
+
+      // 3. Launch the gel pen writing animation in sync
+      startWriting();
+    }
+
+    /* --- FESTIVE TEAL BOKEH, SNOWFLAKES & HANGING ORNAMENTS BACKGROUND --- */
+    const bgCanvas = document.getElementById("festive-bg");
+    const ctx = bgCanvas.getContext("2d");
+
+    let W = (bgCanvas.width = window.innerWidth);
+    let H = (bgCanvas.height = window.innerHeight);
+
+    let bokehLights = [];
+    let snowParticles = [];
+
+    function initFestiveScene() {
+      W = bgCanvas.width = window.innerWidth;
+      H = bgCanvas.height = window.innerHeight;
+
+      bokehLights = [];
+      const bokehColors = [
+        "rgba(0, 210, 211, 0.36)",
+        "rgba(10, 189, 227, 0.30)",
+        "rgba(72, 219, 251, 0.25)",
+        "rgba(200, 245, 255, 0.28)",
+        "rgba(0, 150, 165, 0.32)"
+      ];
+
+      const count = Math.floor((W * H) / 14000);
+      for (let i = 0; i < count; i++) {
+        bokehLights.push({
+          x: Math.random() * W,
+          y: Math.random() * (H * 0.68),
+          r: Math.random() * 26 + 8,
+          color: bokehColors[Math.floor(Math.random() * bokehColors.length)],
+          pulseSpeed: (Math.random() * 0.012 + 0.004) * (Math.random() > 0.5 ? 1 : -1),
+          alpha: Math.random() * 0.65 + 0.25
+        });
+      }
+
+      snowParticles = [];
+      const snowCount = Math.floor((W * H) / 9500);
+      for (let i = 0; i < snowCount; i++) {
+        snowParticles.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 2.6 + 0.9,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: Math.random() * 0.75 + 0.25,
+          alpha: Math.random() * 0.75 + 0.25
+        });
+      }
+    }
+
+    function drawOrnament(x, y, radius, mainColor, midColor, darkColor, capColor, time, phase) {
+      const swayAngle = Math.sin(time * 0.0014 + phase) * 0.025;
+
+      ctx.save();
+      ctx.translate(x, 0);
+      ctx.rotate(swayAngle);
+
+      ctx.strokeStyle = "rgba(210, 230, 240, 0.55)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, y - radius - 8);
+      ctx.stroke();
+
+      const capW = radius * 0.34;
+      const capH = radius * 0.22;
+      ctx.fillStyle = capColor;
+      ctx.fillRect(-capW / 2, y - radius - capH + 3, capW, capH);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-capW / 2, y - radius - capH + 3, capW, capH);
+
+      const grad = ctx.createRadialGradient(
+        -radius * 0.32,
+        y - radius * 0.32,
+        radius * 0.06,
+        0,
+        y,
+        radius
+      );
+      grad.addColorStop(0, "#ffffff");
+      grad.addColorStop(0.18, mainColor);
+      grad.addColorStop(0.68, midColor);
+      grad.addColorStop(1, darkColor);
+
+      ctx.beginPath();
+      ctx.arc(0, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.shadowColor = midColor;
+      ctx.shadowBlur = 24;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.save();
+      ctx.clip();
+      for (let i = 0; i < 28; i++) {
+        const sx = Math.sin(i * 19.3 + phase) * radius * 0.78;
+        const sy = y + Math.cos(i * 27.1 + phase) * radius * 0.78;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.55)" : "rgba(255,240,180,0.35)";
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) * 0.6 + 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      const floorY = H * 0.79;
+      const reflGrad = ctx.createRadialGradient(0, floorY, 4, 0, floorY, radius * 1.15);
+      reflGrad.addColorStop(0, midColor.replace("1)", "0.28)").replace("rgb", "rgba"));
+      reflGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = reflGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, floorY + 18, radius * 0.95, radius * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function renderBackground(time) {
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#051a24");
+      bgGrad.addColorStop(0.45, "#062530");
+      bgGrad.addColorStop(0.75, "#03090e");
+      bgGrad.addColorStop(1, "#010204");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      bokehLights.forEach(b => {
+        b.alpha += b.pulseSpeed;
+        if (b.alpha > 0.9 || b.alpha < 0.2) b.pulseSpeed *= -1;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.15, Math.min(0.95, b.alpha));
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, b.color);
+        g.addColorStop(0.7, b.color);
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      const isSmall = W < 760;
+      const baseScale = isSmall ? Math.min(W / 620, 0.65) : Math.min(W / 1280, 1.05);
+
+      const leftAnchor = isSmall ? W * 0.24 : W * 0.14;
+      const centerAnchor = isSmall ? W * 0.50 : W * 0.24;
+      const rightAnchor = isSmall ? W * 0.76 : W * 0.34;
+      const baseY = isSmall ? H * 0.22 : H * 0.46;
+
+      drawOrnament(
+        leftAnchor,
+        baseY - 12 * baseScale,
+        66 * baseScale,
+        "#7ae582",
+        "rgb(16, 163, 74)",
+        "#042f16",
+        "#cbd5e1",
+        time,
+        0.4
+      );
+
+      drawOrnament(
+        rightAnchor,
+        baseY + 4 * baseScale,
+        70 * baseScale,
+        "#67e8f9",
+        "rgb(8, 145, 178)",
+        "#042430",
+        "#cbd5e1",
+        time,
+        2.1
+      );
+
+      drawOrnament(
+        centerAnchor,
+        baseY - 6 * baseScale,
+        84 * baseScale,
+        "#ff758f",
+        "rgb(217, 4, 41)",
+        "#3b0410",
+        "#f59e0b",
+        time,
+        1.2
+      );
+
+      snowParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y > H * 0.84) {
+          p.y = -5;
+          p.x = Math.random() * W;
+        }
+        if (p.x < 0) p.x = W;
+        if (p.x > W) p.x = 0;
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "#ffffff";
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      requestAnimationFrame(renderBackground);
+    }
+
+    window.addEventListener("resize", initFestiveScene);
+    initFestiveScene();
+    requestAnimationFrame(renderBackground);
+
+    /* --- GEL PEN CALLIGRAPHY ANIMATION --- */
+    const gelPen = document.getElementById("gel-pen");
+    const penInkTube = document.getElementById("pen-ink-tube");
+    const tipInkBead = document.getElementById("tip-ink-bead");
+
+    const rects = [
+      document.getElementById("rect-word-1"),
+      document.getElementById("rect-word-2"),
+      document.getElementById("rect-word-3"),
+      document.getElementById("rect-word-4")
+    ];
+
+    function startWriting() {
+      const lines = [
+        { rect: rects[0], startX: 220, endX: 580, baseY: 98, duration: 700, penColors: ["#ff4d6d", "#ff9e00", "#ffd166"] },
+        { rect: rects[1], startX: 265, endX: 535, baseY: 238, duration: 580, penColors: ["#06d6a0", "#00bbf9", "#4ea8de"] },
+        { rect: rects[2], startX: 255, endX: 545, baseY: 378, duration: 640, penColors: ["#c77dff", "#f72585", "#ff758f"] },
+        { rect: rects[3], startX: 145, endX: 655, baseY: 524, duration: 860, penColors: ["#ffd166", "#06d6a0", "#4cc9f0"] }
+      ];
+
+      let lineIndex = 0;
+      let lineStartTime = null;
+      gelPen.style.opacity = "1";
+
+      function animate(timestamp) {
+        if (!lineStartTime) lineStartTime = timestamp;
+        const current = lines[lineIndex];
+        const elapsed = timestamp - lineStartTime;
+
+        if (elapsed < 0) {
+          requestAnimationFrame(animate);
+          return;
+        }
+
+        const t = Math.min(elapsed / current.duration, 1);
+        const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const currentX = current.startX + (current.endX - current.startX) * ease;
+
+        const clipOriginX = parseFloat(current.rect.getAttribute("x"));
+        current.rect.setAttribute("width", Math.max(0, currentX - clipOriginX + 35));
+
+        const subtleY = Math.sin(t * Math.PI * 8) * 5;
+        const penY = current.baseY + subtleY;
+
+        const colorIdx = Math.min(
+          current.penColors.length - 1,
+          Math.floor(t * current.penColors.length)
+        );
+        const inkHex = current.penColors[colorIdx];
+        penInkTube.setAttribute("fill", inkHex);
+        tipInkBead.setAttribute("fill", inkHex);
+
+        gelPen.setAttribute("transform", `translate(${currentX}, ${penY})`);
+
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          current.rect.setAttribute("width", "700");
+          lineIndex++;
+          if (lineIndex < lines.length) {
+            lineStartTime = timestamp + 70;
+            requestAnimationFrame(animate);
+          } else {
+            gelPen.style.opacity = "0";
+            setTimeout(() => {
+              gelPen.remove();
+            }, 460);
+          }
+        }
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          requestAnimationFrame(animate);
+        });
+      } else {
+        requestAnimationFrame(animate);
+      }
+    }
+  </script>
+</body>
+</html>
